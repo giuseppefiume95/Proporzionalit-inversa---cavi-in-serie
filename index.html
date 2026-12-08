@@ -1,0 +1,1047 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratorio Virtuale: Proporzionalità Inversa</title>
+  <style>
+    :root {
+      --bg-canvas: #0a0e17;
+      --bg-panel: #111827;
+      --bg-sub: #0b101b;
+      --border: #1e293b;
+      --border-strong: #334155;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --cyan: #06b6d4;
+      --cyan-light: #22d3ee;
+      --amber: #f59e0b;
+      --emerald: #10b981;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { background: var(--bg-canvas); color: var(--text-main); font-family: var(--font-sans); scroll-behavior: smooth; }
+    body { min-height: 100vh; line-height: 1.5; }
+
+    .topbar { background: #0d121d; border-bottom: 1px solid var(--border); }
+    .topbar-inner {
+      max-width: 1440px; margin: 0 auto; padding: 12px 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 24px;
+    }
+    .brand { font-weight: 700; font-size: 1.05rem; color: #fff; text-decoration: none; white-space: nowrap; }
+    .nav-links { display: flex; gap: 24px; font-size: 0.875rem; }
+    .nav-links a { color: var(--text-muted); text-decoration: none; white-space: nowrap; }
+    .nav-links a:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
+
+    .env-bar { background: var(--bg-sub); border-bottom: 1px solid var(--border); }
+    .env-inner {
+      max-width: 1440px; margin: 0 auto; padding: 8px 20px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
+      font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .env-inner strong { color: #e2e8f0; font-weight: 600; }
+
+    .container {
+      max-width: 1440px; margin: 0 auto; padding: 20px;
+      display: flex; flex-direction: column; gap: 24px;
+    }
+    .grid-top, .grid-bottom { display: grid; grid-template-columns: 1fr; gap: 20px; }
+    @media (min-width: 1120px) {
+      .grid-top { grid-template-columns: 1.65fr 1fr; }
+      .grid-bottom { grid-template-columns: 1fr 1.25fr; align-items: start; }
+    }
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      .container { padding: 12px; }
+    }
+
+    .panel {
+      background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px;
+      padding: 18px; display: flex; flex-direction: column; gap: 14px;
+    }
+    .panel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .panel-title { font-size: 1.05rem; font-weight: 600; color: #fff; }
+    .panel-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+
+    .svg-frame {
+      background: var(--bg-sub); border: 1px solid var(--border); border-radius: 8px;
+      overflow: hidden; position: relative;
+    }
+    svg { display: block; width: 100%; height: auto; user-select: none; }
+
+    @keyframes currentFlow {
+      from { stroke-dashoffset: 36; }
+      to { stroke-dashoffset: 0; }
+    }
+    .flow-anim { animation: currentFlow 0.9s linear infinite; }
+    @media (prefers-reduced-motion: reduce) { .flow-anim { animation: none; } }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      min-height: 38px; padding: 8px 14px; border-radius: 8px; font-size: 0.8rem; font-weight: 600;
+      border: 1px solid var(--border-strong); background: #1e293b; color: var(--text-main);
+      cursor: pointer; white-space: nowrap; transition: background-color 0.15s ease;
+    }
+    .btn:hover:not(:disabled) { background: #293548; }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .btn-primary { background: var(--cyan); color: #082f49; border-color: var(--cyan); }
+    .btn-primary:hover:not(:disabled) { background: var(--cyan-light); }
+    .btn-danger:hover:not(:disabled) { border-color: rgba(244,63,94,0.5); background: rgba(244,63,94,0.12); color: #fecdd3; }
+    .btn-active { border-color: rgba(6,182,212,0.55); background: rgba(6,182,212,0.14); color: #a5f3fc; }
+
+    .seg-7 {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+      background: var(--bg-sub); border: 1px solid var(--border); padding: 4px; border-radius: 8px;
+    }
+    @media (min-width: 640px) { .seg-7 { grid-template-columns: repeat(7, 1fr); } }
+    @media (min-width: 1120px) { .seg-7 { grid-template-columns: repeat(4, 1fr); } }
+    .seg-btn {
+      min-height: 36px; border: none; border-radius: 6px; background: transparent;
+      color: var(--text-muted); font-family: var(--font-mono); font-size: 0.74rem; font-weight: 600; cursor: pointer;
+    }
+    .seg-btn:hover:not(:disabled) { background: #1e293b; color: #fff; }
+    .seg-btn.active { background: var(--cyan); color: #082f49; }
+    .seg-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .ticks-row {
+      display: flex; justify-content: space-between; padding: 0 4px; margin-top: 4px;
+      font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-dim);
+    }
+    .ticks-row span.active { color: #fcd34d; font-weight: 700; }
+
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .divider { border: none; border-top: 1px solid var(--border); }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .lock-note { font-size: 0.75rem; color: #fcd34d; margin-top: 6px; }
+    .hint-note { font-size: 0.75rem; color: var(--text-muted); margin-top: 6px; }
+
+    input[type="range"] { width: 100%; accent-color: var(--cyan); cursor: pointer; }
+    select, input[type="number"] {
+      background: var(--bg-sub); border: 1px solid var(--border-strong); color: var(--text-main);
+      border-radius: 8px; padding: 7px 10px; font-size: 0.8rem; min-height: 38px;
+    }
+
+    .readout-box {
+      background: var(--bg-sub); border: 1px solid var(--border); border-radius: 8px;
+      padding: 10px 14px; display: flex; align-items: center; justify-content: space-between;
+    }
+
+    .tabs {
+      display: flex; flex-wrap: wrap; gap: 6px; background: var(--bg-sub);
+      border: 1px solid var(--border); border-radius: 8px; padding: 4px;
+    }
+    .tab-btn {
+      border: none; background: transparent; color: var(--text-muted); font-family: var(--font-mono);
+      font-size: 0.75rem; padding: 6px 10px; border-radius: 6px; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .tab-btn.active { background: #1e293b; color: #fff; font-weight: 600; }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-sub); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.78rem; text-align: left; }
+    th { background: #131b29; color: #cbd5e1; padding: 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    td { padding: 9px 10px; border-bottom: 1px solid rgba(30,41,59,0.7); font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    tr:last-child td { border-bottom: none; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+    .stat-box { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
+    .stat-box-outer { background: var(--bg-sub); border: 1px solid var(--border); border-radius: 8px; padding: 14px; }
+
+    .tooltip-hud {
+      position: absolute; pointer-events: none; background: rgba(15, 23, 42, 0.96);
+      border: 1px solid var(--border-strong); border-radius: 6px; padding: 8px 10px;
+      font-family: var(--font-mono); font-size: 0.72rem; color: #f1f5f9; z-index: 10; display: none;
+    }
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted); }
+    .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#apparato" class="brand">FisicaLab · Proporzionalità Inversa</a>
+      <nav class="nav-links">
+        <a href="#apparato">Apparato</a>
+        <a href="#dati">Dati e Statistica</a>
+        <a href="#grafico">Grafico Iperbole</a>
+      </nav>
+      <button type="button" class="btn btn-primary" id="btnResetTop">Azzera Esperimento</button>
+    </div>
+  </header>
+
+  <div class="env-bar">
+    <div class="env-inner">
+      <div>
+        Temperatura banco: <strong id="envTemp">21.5 °C</strong> ·
+        Pressione: <strong id="envPress">1013.4 hPa</strong> ·
+        Filo Kanthal · L₀ = <strong>50 cm</strong> · S₀ = <strong id="envSec">0,12 mm²</strong>
+      </div>
+      <div id="envSummary">Serie attiva: V = 5.0 V · 0 misure totali</div>
+    </div>
+  </div>
+
+  <main class="container">
+    <section id="apparato" class="grid-top">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h1 class="panel-title">Banco di Prova: Conduttori Kanthal a Serpentina</h1>
+            <p class="panel-sub">I ponticelli verticali sui montanti collegano i cavi (50 cm ciascuno) a serpentina, alternando destra e sinistra.</p>
+          </div>
+          <button type="button" class="btn btn-active" id="btnToggleFlow">Flusso corrente attivo</button>
+        </div>
+        <div class="svg-frame">
+          <svg id="apparatusSvg" viewBox="0 0 880 496" role="img" aria-label="Apparato di laboratorio a serpentina"></svg>
+        </div>
+      </div>
+
+      <aside class="panel">
+        <div>
+          <div class="row-between" style="margin-bottom: 8px;">
+            <strong style="font-size: 0.88rem;">Sezione singolo cavo (S₀)</strong>
+            <span class="mono" style="font-size: 0.76rem; color: var(--cyan-light);" id="lblR0">R₀ = 50 Ω (L₀ = 50 cm)</span>
+          </div>
+          <div class="seg-7" id="s0Selector"></div>
+          <div id="s0LockMsg" class="hint-note">Unità in mm². Scegli la sezione prima della prima misura.</div>
+        </div>
+
+        <hr class="divider" />
+
+        <div>
+          <div class="row-between" style="margin-bottom: 8px;">
+            <label for="wireSlider" style="font-size: 0.88rem; font-weight:600;">Numero cavi in serie (N)</label>
+            <span class="mono" style="font-size: 0.76rem; color: #cbd5e1;" id="lblSeriesParams">L_tot = 50 cm · R_eq = 50 Ω</span>
+          </div>
+          <div class="row-between" style="margin-bottom: 10px; background:var(--bg-sub); border:1px solid var(--border); border-radius:8px; padding:8px 12px;">
+            <span class="mono" id="lblNBox" style="font-weight:600; font-size:0.82rem; color:#fcd34d;">N = 1 cavo (F1–F1)</span>
+            <span class="mono" id="lblNExit" style="font-size:0.75rem; color:var(--text-muted);">Uscita: Destra</span>
+          </div>
+          <div class="row-between">
+            <button type="button" class="btn" id="btnNMinus" aria-label="Riduci N">−</button>
+            <div style="flex:1;">
+              <input type="range" id="wireSlider" min="1" max="10" step="1" value="1" />
+              <div class="ticks-row" id="wireTicks"></div>
+            </div>
+            <button type="button" class="btn" id="btnNPlus" aria-label="Aumenta N">+</button>
+          </div>
+        </div>
+
+        <hr class="divider" />
+
+        <div>
+          <div class="row-between" style="margin-bottom: 8px;">
+            <label for="voltageSlider" style="font-size: 0.88rem; font-weight:600;">Tensione alimentatore (V)</label>
+            <span class="mono" id="lblVoltage" style="color: var(--emerald); font-weight:700;">5.0 V</span>
+          </div>
+          <div class="row-between">
+            <button type="button" class="btn" id="btnVMinus">−</button>
+            <input type="range" id="voltageSlider" min="1.0" max="15.0" step="0.5" value="5.0" />
+            <button type="button" class="btn" id="btnVPlus">+</button>
+          </div>
+          <p class="hint-note">Cambia V (es. 5.0 V → 10.0 V) per sovrapporre più rami di iperbole sullo stesso grafico.</p>
+        </div>
+
+        <hr class="divider" />
+
+        <div class="readout-box">
+          <div>
+            <div style="font-size:0.72rem; color:var(--text-muted);" id="lblRange">Lettura Amperometro (AUTO · 400 mA)</div>
+            <div class="mono" style="font-size:1.25rem; font-weight:700; color:var(--amber);" id="lblCurrentLive">100.0 mA</div>
+          </div>
+          <button type="button" class="btn" id="btnResample">Rileggi</button>
+        </div>
+
+        <div class="row-between">
+          <button type="button" class="btn btn-primary" style="flex:1; min-height:44px;" id="btnRecord">Registra Misura</button>
+          <button type="button" class="btn btn-danger" style="min-height:44px;" id="btnResetSide">Azzera</button>
+        </div>
+        <div id="feedbackMsg" class="mono" style="font-size:0.74rem; color:var(--cyan-light);"></div>
+      </aside>
+    </section>
+
+    <section class="grid-bottom">
+      <div id="dati" class="panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">Tabella Sperimentale</h2>
+            <p class="panel-sub" id="tableSub">Le colonne K_N e K_L si sbloccano dopo aver cliccato "Interpola Curva".</p>
+          </div>
+          <button type="button" class="btn" id="btnExportCsv" disabled>Esporta CSV</button>
+        </div>
+
+        <div id="seriesTabs" class="tabs" style="display:none;"></div>
+
+        <div class="table-wrap">
+          <table>
+            <thead id="tableHead"></thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+
+        <div id="statsBox" class="stat-box-outer" style="display:none;"></div>
+      </div>
+
+      <div id="grafico" class="panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">Grafico Sperimentale &amp; Legge Iperbolica</h2>
+            <p class="panel-sub">Passa il cursore sui punti per leggere N, L_tot e I. Confronta più tensioni V.</p>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <select id="xAxisSelect" aria-label="Variabile asse X">
+              <option value="L_tot">Asse X: Lunghezza Totale L_tot (cm)</option>
+              <option value="N">Asse X: Numero Cavi (N)</option>
+            </select>
+            <button type="button" class="btn btn-primary" id="btnInterpolate" disabled>Interpola Curva (I = K / x)</button>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:12px; border-top:1px solid var(--border); border-bottom:1px solid var(--border); padding:10px 0;">
+          <button type="button" class="btn" id="btnLinearize" disabled>Attiva Linearizzazione (I vs 1/x)</button>
+          <label style="display:inline-flex; align-items:center; gap:8px; font-size:0.78rem; color:#cbd5e1; cursor:pointer;">
+            <input type="checkbox" id="chkLabels" checked style="accent-color:var(--cyan);" />
+            Etichette N &amp; L_tot sui punti
+          </label>
+        </div>
+
+        <div class="svg-frame">
+          <svg id="mainChartSvg" viewBox="0 0 640 340" role="img" aria-label="Grafico corrente I vs N o L_tot"></svg>
+          <div id="chartTooltip" class="tooltip-hud"></div>
+        </div>
+
+        <div id="chartLegend" class="legend"></div>
+
+        <div id="linContainer" class="stat-box-outer" style="display:none;">
+          <div class="row-between" style="margin-bottom:8px; flex-wrap:wrap;">
+            <div>
+              <strong style="font-size:0.86rem;" id="linTitle">Linearizzazione: I in funzione di 1 / L_tot</strong>
+              <p class="panel-sub">La retta passante per l'origine conferma I = K · (1 / x).</p>
+            </div>
+            <span class="mono" style="font-size:0.75rem; color:var(--cyan-light);" id="linSlopeInfo"></span>
+          </div>
+          <div class="svg-frame">
+            <svg id="linChartSvg" viewBox="0 0 640 250"></svg>
+          </div>
+        </div>
+
+        <div class="stat-box-outer">
+          <div class="row-between" style="margin-bottom:8px; flex-wrap:wrap;">
+            <strong style="font-size:0.86rem;">Strumento di Previsione (Interpolazione / Estrapolazione)</strong>
+            <span class="mono" style="font-size:0.75rem; color:var(--text-muted);" id="predModelLbl"></span>
+          </div>
+          <div id="predLocked" class="hint-note">Registra i dati sperimentali e clicca "Interpola Curva (I = K / x)" per stimare la corrente a una lunghezza arbitraria L_tot.</div>
+          <div id="predActive" style="display:none; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:12px; align-items:center;">
+            <div>
+              <label for="predInput" style="display:block; font-size:0.75rem; color:#cbd5e1; margin-bottom:6px;">Lunghezza arbitraria L_tot (cm)</label>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <input type="number" id="predInput" value="175" min="5" max="5000" step="5" style="width:100%;" class="mono" />
+                <span class="mono" style="font-size:0.78rem; color:var(--text-muted);">cm</span>
+              </div>
+            </div>
+            <div class="stat-box" id="predOutputBox"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const FIXED_L0 = 50;
+      const SECTION_OPTIONS = [0.08, 0.12, 0.25, 0.65, 0.75, 1.0, 1.5];
+      const WIRE_STROKES = { 0.08: 1.6, 0.12: 2.1, 0.25: 2.5, 0.65: 3.0, 0.75: 3.3, 1: 3.7, 1.5: 4.2 };
+      const COLORS = ['#06B6D4', '#F59E0B', '#10B981', '#F43F5E', '#A78BFA', '#38BDF8', '#FB923C'];
+
+      const state = {
+        s0: 0.12,
+        n: 1,
+        voltage: 5.0,
+        measuredCurrentMa: 100.0,
+        showFlow: true,
+        points: [],
+        interpolatedVoltages: [],
+        selectedTableVoltage: 5.0,
+        xAxisMode: 'L_tot',
+        showLinearization: false,
+        showPointLabels: true,
+        predLength: 175,
+        temp: 21.5,
+        press: 1013.4,
+      };
+
+      function getR0(s0) { return 50 * (0.12 / s0); }
+      function getReq(n, s0) { return n * getR0(s0); }
+      function fmtSec(s0) { return s0.toFixed(2).replace('.', ','); }
+      function fmtRes(r) {
+        return (Number.isInteger(r) || Math.abs(r - Math.round(r)) < 1e-6)
+          ? String(Math.round(r))
+          : r.toFixed(2).replace('.', ',');
+      }
+      function gaussian() {
+        let u = 0, v = 0;
+        while (u === 0) u = Math.random();
+        while (v === 0) v = Math.random();
+        return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+      }
+      function sampleCurrentMa(V, N, S0) {
+        const iTheo = (V / getReq(N, S0)) * 1000;
+        const z = Math.max(-2.1, Math.min(2.1, gaussian()));
+        const disp = iTheo * (1 + z * 0.0075);
+        const step = disp >= 1000 ? 1 : disp >= 100 ? 0.1 : 0.01;
+        const digitErr = (Math.floor(Math.random() * 3) - 1) * step;
+        const raw = Math.max(step, disp + digitErr);
+        return Number((Math.round(raw / step) * step).toFixed(3));
+      }
+      function fmtCurrent(ma) {
+        if (ma >= 1000) return { val: (ma / 1000).toFixed(3), unit: 'A', range: 'AUTO · 10 A', full: (ma / 1000).toFixed(3) + ' A' };
+        if (ma >= 100) return { val: ma.toFixed(1), unit: 'mA', range: 'AUTO · 400 mA', full: ma.toFixed(1) + ' mA' };
+        return { val: ma.toFixed(2), unit: 'mA', range: 'AUTO · 100 mA', full: ma.toFixed(2) + ' mA' };
+      }
+
+      function getSeriesList() {
+        const vs = Array.from(new Set(state.points.map(p => p.voltage))).sort((a, b) => a - b);
+        return vs.map((v, idx) => ({
+          voltage: v,
+          color: COLORS[idx % COLORS.length],
+          points: state.points.filter(p => p.voltage === v).sort((a, b) => a.n - b.n),
+        }));
+      }
+
+      function computeStats(pts) {
+        if (!pts.length) return null;
+        const kns = pts.map(p => p.kn), kls = pts.map(p => p.kl);
+        const minKn = Math.min(...kns), maxKn = Math.max(...kns);
+        const meanKn = kns.reduce((a, b) => a + b, 0) / kns.length;
+        const minKl = Math.min(...kls), maxKl = Math.max(...kls);
+        const meanKl = kls.reduce((a, b) => a + b, 0) / kls.length;
+        function r2(k, mode) {
+          if (pts.length < 2) return 1;
+          const ym = pts.reduce((a, p) => a + p.currentMa, 0) / pts.length;
+          let st = 0, sr = 0;
+          pts.forEach(p => {
+            const x = mode === 'N' ? p.n : p.lTot;
+            st += (p.currentMa - ym) ** 2;
+            sr += (p.currentMa - k / x) ** 2;
+          });
+          return st === 0 ? 1 : Math.max(0, 1 - sr / st);
+        }
+        return {
+          count: pts.length,
+          meanKn, semiKn: (maxKn - minKn) / 2, minKn, maxKn,
+          meanKl, semiKl: (maxKl - minKl) / 2, minKl, maxKl,
+          r2N: r2(meanKn, 'N'), r2L: r2(meanKl, 'L_tot'),
+        };
+      }
+
+      function niceStep(maxVal, target) {
+        if (maxVal <= 0) return 10;
+        const rough = maxVal / target;
+        const mag = Math.pow(10, Math.floor(Math.log10(rough)));
+        const n = rough / mag;
+        const s = n <= 1.2 ? 1 : n <= 2.2 ? 2 : n <= 5.5 ? 5 : 10;
+        return s * mag;
+      }
+
+      function renderApparatus() {
+        const svg = document.getElementById('apparatusSvg');
+        const lx = 388, rx = 708, cx = 548, span = 320;
+        const r0 = getR0(state.s0), req = getReq(state.n, state.s0);
+        const fmt = fmtCurrent(state.measuredCurrentMa);
+        const wStroke = WIRE_STROKES[state.s0] || 2.1;
+        const psuPos = { x: 196, y: 326 }, psuNeg = { x: 196, y: 390 };
+        const ammIn = { x: 112, y: 138 }, ammOut = { x: 222, y: 138 };
+        const voltPos = { x: 668, y: 138 }, voltNeg = { x: 778, y: 138 };
+        const wy = i => 204 + (i - 1) * 26;
+        const f1y = wy(1), fny = wy(state.n);
+        const isOdd = state.n % 2 === 1;
+        const fnExitX = isOdd ? rx : lx;
+
+        const p1 = `M ${psuPos.x} ${psuPos.y} C ${psuPos.x + 28} ${psuPos.y - 40}, ${ammIn.x - 16} ${ammIn.y + 82}, ${ammIn.x} ${ammIn.y}`;
+        const p2 = `M ${ammOut.x} ${ammOut.y} C ${ammOut.x + 12} ${ammOut.y + 44}, ${lx - 58} ${f1y - 12}, ${lx} ${f1y}`;
+        const vjPath = k => {
+          const yt = wy(k), yb = wy(k + 1), onRight = k % 2 === 1;
+          const x = onRight ? rx : lx, bx = onRight ? rx + 15 : lx - 15;
+          return `M ${x} ${yt} C ${bx} ${yt + 4}, ${bx} ${yb - 4}, ${x} ${yb}`;
+        };
+        const retX = rx + 60, botY = 474;
+        const pRet = isOdd
+          ? `M ${rx} ${fny} Q ${rx + 22} ${fny} ${rx + 36} ${fny + 10} Q ${retX} ${fny + 18} ${retX} ${Math.min(fny + 42, botY - 14)} L ${retX} ${botY - 14} Q ${retX} ${botY} ${retX - 16} ${botY} L ${psuNeg.x + 42} ${botY} C ${psuNeg.x + 16} ${botY}, ${psuNeg.x + 22} ${psuNeg.y}, ${psuNeg.x} ${psuNeg.y}`
+          : `M ${lx} ${fny} C ${lx - 42} ${fny}, ${lx - 58} ${fny + 18}, ${lx - 68} ${Math.max(fny + 14, psuNeg.y)} C ${lx - 90} ${psuNeg.y + 22}, ${psuNeg.x + 36} ${psuNeg.y + 18}, ${psuNeg.x} ${psuNeg.y}`;
+
+        const pVp = `M ${voltPos.x} ${voltPos.y} C ${voltPos.x - 14} ${voltPos.y + 38}, ${lx + 36} ${f1y - 46}, ${lx} ${f1y}`;
+        const vrx = rx + 76, vlx = lx - 80;
+        const pVn = isOdd
+          ? `M ${voltNeg.x} ${voltNeg.y} C ${voltNeg.x + 16} ${voltNeg.y + 42}, ${vrx} ${voltNeg.y + 36}, ${vrx} ${fny} Q ${vrx} ${fny + 4}, ${rx + 6} ${fny}`
+          : `M ${voltNeg.x} ${voltNeg.y} Q ${voltNeg.x + 14} 156 ${voltNeg.x - 16} 156 L ${vlx + 18} 156 Q ${vlx} 156 ${vlx} 174 L ${vlx} ${fny} Q ${vlx} ${fny + 4} ${lx - 6} ${fny}`;
+
+        const flowSegs = [p1, `M ${ammIn.x} ${ammIn.y} L ${ammOut.x} ${ammOut.y}`, p2];
+        for (let k = 1; k <= state.n; k++) {
+          const y = wy(k);
+          flowSegs.push(k % 2 === 1 ? `M ${lx} ${y} L ${rx} ${y}` : `M ${rx} ${y} L ${lx} ${y}`);
+          if (k < state.n) flowSegs.push(vjPath(k));
+        }
+        flowSegs.push(pRet);
+        const dur = Math.max(0.35, Math.min(2.4, 90 / Math.max(12, state.measuredCurrentMa))).toFixed(2);
+        const knobAng = -135 + ((state.voltage - 1) / 14) * 270;
+
+        let wiresHtml = '';
+        for (let i = 1; i <= 10; i++) {
+          const y = wy(i), act = i <= state.n;
+          wiresHtml += `<g class="wire-row" data-n="${i}" style="cursor:pointer;">
+            <rect x="${lx - 36}" y="${y - 12}" width="${span + 72}" height="24" fill="transparent"/>
+            ${act ? `<line x1="${lx}" y1="${y}" x2="${rx}" y2="${y}" stroke="#F59E0B" stroke-width="${wStroke + 3}" stroke-opacity="0.16" stroke-linecap="round"/>
+            <line x1="${lx}" y1="${y}" x2="${rx}" y2="${y}" stroke="#E2E8F0" stroke-width="${wStroke}" stroke-linecap="round"/>`
+            : `<line x1="${lx}" y1="${y}" x2="${rx}" y2="${y}" stroke="#334155" stroke-width="${Math.max(1.2, wStroke * 0.7)}" stroke-dasharray="4 4" opacity="0.45"/>`}
+            <circle cx="${lx}" cy="${y}" r="${act ? 5.5 : 4.5}" fill="${act ? '#D97706' : '#1E293B'}" stroke="${act ? '#FEF3C7' : '#475569'}"/>
+            <circle cx="${rx}" cy="${y}" r="${act ? 5.5 : 4.5}" fill="${act ? '#D97706' : '#1E293B'}" stroke="${act ? '#FEF3C7' : '#475569'}"/>
+            <text x="${lx - 27}" y="${y + 3.5}" text-anchor="end" fill="${act ? '#F8FAFC' : '#64748B'}" font-size="10" font-weight="${act ? 700 : 500}" font-family="monospace">F${i}</text>
+            <text x="${rx + 27}" y="${y + 3.5}" text-anchor="start" fill="${act ? '#F8FAFC' : '#64748B'}" font-size="10" font-weight="${act ? 700 : 500}" font-family="monospace">F${i}</text>
+          </g>`;
+        }
+
+        let jumpersHtml = '';
+        for (let k = 1; k < state.n; k++) {
+          const onRight = k % 2 === 1;
+          const col = onRight ? '#FACC15' : '#38BDF8';
+          const x = onRight ? rx : lx;
+          const d = vjPath(k);
+          jumpersHtml += `<path d="${d}" fill="none" stroke="#070A10" stroke-width="5.4" stroke-linecap="round"/>
+            <path d="${d}" fill="none" stroke="${col}" stroke-width="2.8" stroke-linecap="round"/>
+            <circle cx="${x}" cy="${wy(k)}" r="4.2" fill="${col}" stroke="#0F172A" stroke-width="1.2"/>
+            <circle cx="${x}" cy="${wy(k + 1)}" r="4.2" fill="${col}" stroke="#0F172A" stroke-width="1.2"/>`;
+        }
+
+        svg.innerHTML = `
+          <defs>
+            <pattern id="bgGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+              <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#1E293B" stroke-width="0.6" stroke-opacity="0.45"/>
+            </pattern>
+          </defs>
+          <rect width="880" height="496" fill="#0B101B"/>
+          <rect width="880" height="496" fill="url(#bgGrid)"/>
+          <line x1="16" y1="466" x2="864" y2="466" stroke="#1E293B" stroke-width="1.5"/>
+
+          <rect x="38" y="18" width="258" height="132" rx="8" fill="#131B29" stroke="#2D3B52" stroke-width="1.5"/>
+          <text x="54" y="38" fill="#94A3B8" font-size="9.5" font-weight="600" font-family="monospace">AMPEROMETRO DC · SERIE</text>
+          <text x="278" y="38" text-anchor="end" fill="#F59E0B" font-size="9" font-weight="600" font-family="monospace">${fmt.range}</text>
+          <rect x="50" y="50" width="234" height="62" rx="5" fill="#070B12" stroke="#1E293B"/>
+          <text x="220" y="92" text-anchor="end" fill="#F59E0B" font-size="30" font-weight="700" font-family="monospace">${fmt.val}</text>
+          <text x="230" y="92" fill="#FBBF24" font-size="15" font-weight="600" font-family="monospace">${fmt.unit}</text>
+          <text x="60" y="102" fill="#64748B" font-size="9" font-family="monospace">R_eq = ${fmtRes(req)} Ω</text>
+          <circle cx="${ammIn.x}" cy="${ammIn.y}" r="8" fill="#0F172A" stroke="#EF4444" stroke-width="2.5"/>
+          <circle cx="${ammOut.x}" cy="${ammOut.y}" r="8" fill="#0F172A" stroke="#F59E0B" stroke-width="2.5"/>
+
+          <rect x="594" y="18" width="258" height="132" rx="8" fill="#131B29" stroke="#2D3B52" stroke-width="1.5"/>
+          <text x="610" y="38" fill="#94A3B8" font-size="9.5" font-weight="600" font-family="monospace">VOLTMETRO DC · PARALLELO</text>
+          <rect x="606" y="50" width="234" height="62" rx="5" fill="#070B12" stroke="#1E293B"/>
+          <text x="788" y="92" text-anchor="end" fill="#10B981" font-size="30" font-weight="700" font-family="monospace">${state.voltage.toFixed(2)}</text>
+          <text x="798" y="92" fill="#34D399" font-size="16" font-weight="600" font-family="monospace">V</text>
+          <text x="616" y="102" fill="#64748B" font-size="9" font-family="monospace">L_tot = ${state.n * FIXED_L0} cm</text>
+          <circle cx="${voltPos.x}" cy="${voltPos.y}" r="8" fill="#0F172A" stroke="#EF4444" stroke-width="2.5"/>
+          <circle cx="${voltNeg.x}" cy="${voltNeg.y}" r="8" fill="#0F172A" stroke="#64748B" stroke-width="2.5"/>
+
+          <rect x="24" y="206" width="196" height="242" rx="8" fill="#131B29" stroke="#2D3B52" stroke-width="1.5"/>
+          <text x="40" y="230" fill="#CBD5E1" font-size="9.5" font-weight="600" font-family="monospace">ALIMENTATORE DC</text>
+          <rect x="36" y="246" width="172" height="48" rx="5" fill="#070B12" stroke="#1E293B"/>
+          <text x="170" y="280" text-anchor="end" fill="#06B6D4" font-size="24" font-weight="700" font-family="monospace">${state.voltage.toFixed(1)}</text>
+          <text x="178" y="280" fill="#22D3EE" font-size="13" font-weight="600" font-family="monospace">V</text>
+          <g transform="translate(82,355)">
+            <circle r="32" fill="#0B101B" stroke="#2D3B52"/>
+            <circle r="22" fill="#1E293B" stroke="#475569"/>
+            <g transform="rotate(${knobAng})"><line x1="0" y1="-5" x2="0" y2="-19" stroke="#06B6D4" stroke-width="3" stroke-linecap="round"/></g>
+          </g>
+          <circle cx="${psuPos.x}" cy="${psuPos.y}" r="9" fill="#0F172A" stroke="#EF4444" stroke-width="2.5"/>
+          <text x="${psuPos.x - 15}" y="${psuPos.y + 4}" text-anchor="end" fill="#F87171" font-size="10" font-family="monospace">+ OUT</text>
+          <circle cx="${psuNeg.x}" cy="${psuNeg.y}" r="9" fill="#0F172A" stroke="#64748B" stroke-width="2.5"/>
+          <text x="${psuNeg.x - 15}" y="${psuNeg.y + 4}" text-anchor="end" fill="#94A3B8" font-size="10" font-family="monospace">- GND</text>
+
+          <line x1="${lx}" y1="168" x2="${lx}" y2="184" stroke="#06B6D4"/>
+          <line x1="${rx}" y1="168" x2="${rx}" y2="184" stroke="#06B6D4"/>
+          <line x1="${lx}" y1="176" x2="${rx}" y2="176" stroke="#06B6D4" stroke-dasharray="3 2"/>
+          <rect x="${cx - 134}" y="164" width="268" height="20" rx="4" fill="#0D131F" stroke="#1E293B"/>
+          <text x="${cx}" y="178" text-anchor="middle" fill="#22D3EE" font-size="10" font-weight="600" font-family="monospace">L₀ = 50 cm · S₀ = ${fmtSec(state.s0)} mm² · R₀ = ${fmtRes(r0)} Ω</text>
+
+          <rect x="${lx - 20}" y="188" width="24" height="274" rx="4" fill="#1E293B" stroke="#334155"/>
+          <rect x="${rx - 4}" y="188" width="24" height="274" rx="4" fill="#1E293B" stroke="#334155"/>
+          ${wiresHtml}
+
+          <path d="${pRet}" fill="none" stroke="#070A10" stroke-width="6" stroke-linecap="round"/>
+          <path d="${pRet}" fill="none" stroke="#475569" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="${p1}" fill="none" stroke="#070A10" stroke-width="6" stroke-linecap="round"/>
+          <path d="${p1}" fill="none" stroke="#EF4444" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="${p2}" fill="none" stroke="#070A10" stroke-width="6" stroke-linecap="round"/>
+          <path d="${p2}" fill="none" stroke="#EF4444" stroke-width="3.2" stroke-linecap="round"/>
+          ${jumpersHtml}
+          <path d="${pVp}" fill="none" stroke="#F87171" stroke-width="2" stroke-dasharray="5 3"/>
+          <path d="${pVn}" fill="none" stroke="#94A3B8" stroke-width="2" stroke-dasharray="5 3"/>
+          ${state.showFlow ? `<path d="${flowSegs.join(' ')}" fill="none" stroke="#22D3EE" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="3 15" class="flow-anim" style="animation-duration:${dur}s"/>` : ''}
+          <circle cx="${lx}" cy="${f1y}" r="4.5" fill="#EF4444" stroke="#FCA5A5"/>
+          <circle cx="${fnExitX}" cy="${fny}" r="4.5" fill="#1E293B" stroke="#94A3B8" stroke-width="1.8"/>
+        `;
+
+        svg.querySelectorAll('.wire-row').forEach(el => {
+          el.addEventListener('click', () => {
+            state.n = Number(el.getAttribute('data-n'));
+            state.measuredCurrentMa = sampleCurrentMa(state.voltage, state.n, state.s0);
+            renderAll();
+          });
+        });
+      }
+
+      function renderControls() {
+        const locked = state.points.length > 0;
+        const s0Sel = document.getElementById('s0Selector');
+        s0Sel.innerHTML = SECTION_OPTIONS.map(opt => `<button type="button" class="seg-btn ${state.s0 === opt ? 'active' : ''}" data-s0="${opt}" ${locked ? 'disabled' : ''}>${fmtSec(opt)}</button>`).join('');
+        s0Sel.querySelectorAll('button').forEach(b => {
+          b.addEventListener('click', () => {
+            if (state.points.length > 0) return;
+            state.s0 = Number(b.getAttribute('data-s0'));
+            state.measuredCurrentMa = sampleCurrentMa(state.voltage, state.n, state.s0);
+            renderAll();
+          });
+        });
+
+        const lockMsg = document.getElementById('s0LockMsg');
+        lockMsg.className = locked ? 'lock-note' : 'hint-note';
+        lockMsg.textContent = locked
+          ? "Azzera l'esperimento per cambiare sezione"
+          : 'Unità in mm². Scegli la sezione prima della prima misura.';
+
+        document.getElementById('envSec').textContent = `${fmtSec(state.s0)} mm²`;
+        document.getElementById('lblR0').textContent = `R₀ = ${fmtRes(getR0(state.s0))} Ω (L₀ = 50 cm)`;
+        document.getElementById('lblSeriesParams').textContent = `L_tot = ${state.n * FIXED_L0} cm · R_eq = ${fmtRes(getReq(state.n, state.s0))} Ω`;
+        document.getElementById('lblNBox').textContent = `N = ${state.n} ${state.n === 1 ? 'cavo' : 'cavi'} (F1–F${state.n})`;
+        document.getElementById('lblNExit').textContent = `Uscita: ${state.n % 2 === 1 ? 'Destra' : 'Sinistra'}`;
+        document.getElementById('wireSlider').value = state.n;
+        document.getElementById('btnNMinus').disabled = state.n <= 1;
+        document.getElementById('btnNPlus').disabled = state.n >= 10;
+
+        document.getElementById('wireTicks').innerHTML = Array.from({ length: 10 }, (_, idx) => {
+          const val = idx + 1;
+          return `<span class="${val === state.n ? 'active' : ''}">${val}</span>`;
+        }).join('');
+
+        document.getElementById('lblVoltage').textContent = `${state.voltage.toFixed(1)} V`;
+        document.getElementById('voltageSlider').value = state.voltage;
+        const fmt = fmtCurrent(state.measuredCurrentMa);
+        document.getElementById('lblRange').textContent = `Lettura Amperometro (${fmt.range})`;
+        document.getElementById('lblCurrentLive').textContent = fmt.full;
+        document.getElementById('envSummary').textContent = `Serie attiva: V = ${state.voltage.toFixed(1)} V · ${state.points.length} misure totali`;
+        document.getElementById('btnExportCsv').disabled = state.points.length === 0;
+        document.getElementById('btnInterpolate').disabled = state.points.length === 0;
+        document.getElementById('btnLinearize').disabled = state.interpolatedVoltages.length === 0;
+      }
+
+      function renderTableAndStats() {
+        const seriesList = getSeriesList();
+        const tabs = document.getElementById('seriesTabs');
+        if (seriesList.length > 0) {
+          if (!seriesList.some(s => s.voltage === state.selectedTableVoltage)) {
+            state.selectedTableVoltage = seriesList[0].voltage;
+          }
+          tabs.style.display = 'flex';
+          tabs.innerHTML = seriesList.map(s => `<button type="button" class="tab-btn ${s.voltage === state.selectedTableVoltage ? 'active' : ''}" data-sv="${s.voltage}"><span class="dot" style="background:${s.color}"></span>V = ${s.voltage.toFixed(1)} V (${s.points.length})</button>`).join('');
+          tabs.querySelectorAll('button').forEach(b => {
+            b.addEventListener('click', () => {
+              state.selectedTableVoltage = Number(b.getAttribute('data-sv'));
+              renderAll();
+            });
+          });
+        } else {
+          tabs.style.display = 'none';
+        }
+
+        const active = seriesList.find(s => s.voltage === state.selectedTableVoltage) || null;
+        const pts = active ? active.points : [];
+        const activeInterp = active ? state.interpolatedVoltages.includes(active.voltage) : false;
+
+        document.getElementById('tableSub').textContent = activeInterp
+          ? 'Costanti K_N e K_L sbloccate con analisi di media e semidispersione.'
+          : 'Le colonne K_N e K_L si sbloccano dopo aver cliccato "Interpola Curva".';
+
+        document.getElementById('tableHead').innerHTML = `<tr>
+          <th>N. Cavi (N)</th>
+          <th>L_tot (cm)</th>
+          <th>Corrente I</th>
+          ${activeInterp ? '<th style="color:#67e8f9">K_N = I·N (mA·cavi)</th><th style="color:#fcd34d">K_L = I·L_tot (mA·cm)</th>' : ''}
+          <th></th>
+        </tr>`;
+
+        const tbody = document.getElementById('tableBody');
+        if (!pts.length) {
+          tbody.innerHTML = `<tr><td colspan="${activeInterp ? 6 : 4}" style="text-align:center; padding:24px; color:var(--text-dim); font-family:var(--font-sans);">Nessuna misura registrata.</td></tr>`;
+        } else {
+          tbody.innerHTML = pts.map(p => `<tr>
+            <td><strong>${p.n}</strong></td>
+            <td>${p.lTot}</td>
+            <td style="color:#fcd34d;"><strong>${fmtCurrent(p.currentMa).full}</strong></td>
+            ${activeInterp ? `<td style="color:#67e8f9">${p.kn.toFixed(1)}</td><td style="color:#fde68a">${p.kl.toFixed(0)}</td>` : ''}
+            <td style="text-align:right"><button type="button" class="btn btn-danger" style="min-height:28px; padding:2px 8px; font-size:0.72rem;" data-del="${p.id}">✕</button></td>
+          </tr>`).join('');
+          tbody.querySelectorAll('button[data-del]').forEach(b => {
+            b.addEventListener('click', () => {
+              const id = b.getAttribute('data-del');
+              state.points = state.points.filter(p => p.id !== id);
+              const remVs = new Set(state.points.map(p => p.voltage));
+              state.interpolatedVoltages = state.interpolatedVoltages.filter(v => remVs.has(v));
+              if (state.points.length === 0) state.showLinearization = false;
+              renderAll();
+            });
+          });
+        }
+
+        const statsBox = document.getElementById('statsBox');
+        const stats = activeInterp && pts.length ? computeStats(pts) : null;
+        if (stats && active) {
+          statsBox.style.display = 'block';
+          statsBox.innerHTML = `
+            <div class="row-between" style="margin-bottom:10px; border-bottom:1px solid var(--border); padding-bottom:8px;">
+              <strong style="font-size:0.86rem;">Analisi Statistica · Serie V = ${active.voltage.toFixed(1)} V</strong>
+              <span class="mono" style="font-size:0.75rem; color:var(--text-muted);">${stats.count} campioni</span>
+            </div>
+            <div class="stats-grid">
+              <div class="stat-box">
+                <div style="font-size:0.75rem; color:#67e8f9;">Costante K_N = I · N</div>
+                <div class="mono" style="font-size:1rem; font-weight:700; margin-top:4px;">${stats.meanKn.toFixed(1)} ± ${stats.semiKn.toFixed(1)} <span style="font-size:0.75rem; color:var(--text-muted); font-weight:400;">mA·cavi</span></div>
+                <div class="mono" style="font-size:0.7rem; color:var(--text-muted); margin-top:4px;">Semidisp: ${stats.meanKn > 0 ? ((stats.semiKn / stats.meanKn) * 100).toFixed(2) : '0.00'}%</div>
+              </div>
+              <div class="stat-box">
+                <div style="font-size:0.75rem; color:#fcd34d;">Costante K_L = I · L_tot</div>
+                <div class="mono" style="font-size:1rem; font-weight:700; margin-top:4px;">${stats.meanKl.toFixed(0)} ± ${stats.semiKl.toFixed(0)} <span style="font-size:0.75rem; color:var(--text-muted); font-weight:400;">mA·cm</span></div>
+                <div class="mono" style="font-size:0.7rem; color:var(--text-muted); margin-top:4px;">Semidisp: ${stats.meanKl > 0 ? ((stats.semiKl / stats.meanKl) * 100).toFixed(2) : '0.00'}%</div>
+              </div>
+            </div>`;
+        } else {
+          statsBox.style.display = 'none';
+        }
+      }
+
+      function renderChartsAndPrediction() {
+        const seriesList = getSeriesList();
+        const active = seriesList.find(s => s.voltage === state.selectedTableVoltage) || seriesList[0] || null;
+        const activeInterp = active ? state.interpolatedVoltages.includes(active.voltage) : false;
+        const activeStats = active ? computeStats(active.points) : null;
+
+        let predMarker = null;
+        if (activeInterp && active && activeStats && state.predLength > 0) {
+          const predMa = activeStats.meanKl / state.predLength;
+          const minL = Math.min(...active.points.map(p => p.lTot));
+          const maxL = Math.max(...active.points.map(p => p.lTot));
+          predMarker = {
+            lTot: state.predLength,
+            nEq: state.predLength / FIXED_L0,
+            currentMa: predMa,
+            isExtrap: state.predLength < minL || state.predLength > maxL,
+            color: active.color,
+            voltage: active.voltage,
+          };
+          document.getElementById('predLocked').style.display = 'none';
+          document.getElementById('predActive').style.display = 'grid';
+          document.getElementById('predModelLbl').textContent = `Serie V = ${active.voltage.toFixed(1)} V`;
+          document.getElementById('predOutputBox').innerHTML = `
+            <div class="row-between">
+              <span style="font-size:0.75rem; color:var(--text-muted);">Stima (${predMarker.isExtrap ? 'Estrapolazione' : 'Interpolazione'})</span>
+              <strong class="mono" style="font-size:1.1rem; color:var(--cyan-light);">${fmtCurrent(predMa).full}</strong>
+            </div>
+            <div class="mono" style="font-size:0.7rem; color:var(--text-muted); margin-top:4px;">I = ${activeStats.meanKl.toFixed(0)} / ${predMarker.lTot} cm · N_eq = ${predMarker.nEq.toFixed(2)}</div>`;
+        } else {
+          document.getElementById('predLocked').style.display = 'block';
+          document.getElementById('predActive').style.display = 'none';
+          document.getElementById('predModelLbl').textContent = '';
+        }
+
+        const W = 640, H = 340, pad = { t: 22, r: 24, b: 46, l: 62 };
+        const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+        const baseMaxX = state.xAxisMode === 'N' ? 10.5 : 10.5 * FIXED_L0;
+        const dataMaxX = state.points.reduce((m, p) => Math.max(m, state.xAxisMode === 'N' ? p.n : p.lTot), 0);
+        const predX = predMarker ? (state.xAxisMode === 'N' ? predMarker.nEq : predMarker.lTot) : 0;
+        const maxX = Math.max(baseMaxX, dataMaxX * 1.08, predX * 1.08);
+        const dataMaxY = state.points.reduce((m, p) => Math.max(m, p.currentMa), 0);
+        const predY = predMarker ? predMarker.currentMa : 0;
+        const rawY = Math.max(120, dataMaxY * 1.15, predY * 1.15);
+        const yStep = niceStep(rawY, 5);
+        const maxY = Math.ceil(rawY / yStep) * yStep;
+
+        const px = x => pad.l + (x / maxX) * pw;
+        const py = y => pad.t + ph - (y / maxY) * ph;
+
+        let gridHtml = '';
+        for (let y = 0; y <= maxY + yStep * 0.01; y += yStep) {
+          const yy = py(y);
+          gridHtml += `<line x1="${pad.l}" y1="${yy}" x2="${pad.l + pw}" y2="${yy}" stroke="#1E293B" stroke-dasharray="${y === 0 ? '' : '3 3'}"/>
+            <text x="${pad.l - 8}" y="${yy + 3.5}" text-anchor="end" fill="#94A3B8" font-size="10" font-family="monospace">${y >= 1000 ? (y/1000).toFixed(1) + 'A' : y.toFixed(0)}</text>`;
+        }
+        const xTicks = [];
+        if (state.xAxisMode === 'N') {
+          const topN = Math.max(10, Math.ceil(maxX)), sn = topN > 14 ? 2 : 1;
+          for (let x = 0; x <= topN; x += sn) xTicks.push(x);
+        } else {
+          const xs = niceStep(maxX, 5);
+          for (let x = 0; x <= maxX; x += xs) xTicks.push(Number(x.toFixed(1)));
+        }
+        xTicks.forEach(t => {
+          const xx = px(t);
+          if (xx <= pad.l + pw + 1) {
+            gridHtml += `<line x1="${xx}" y1="${pad.t}" x2="${xx}" y2="${pad.t + ph}" stroke="#1E293B" stroke-dasharray="${t === 0 ? '' : '3 3'}"/>
+              <text x="${xx}" y="${pad.t + ph + 16}" text-anchor="middle" fill="#94A3B8" font-size="10" font-family="monospace">${t}</text>`;
+          }
+        });
+
+        let curvesHtml = '', ptsHtml = '', legendHtml = '';
+        seriesList.forEach(s => {
+          const isInt = state.interpolatedVoltages.includes(s.voltage);
+          const st = computeStats(s.points);
+          const k = st ? (state.xAxisMode === 'N' ? st.meanKn : st.meanKl) : 0;
+          const r2 = st ? (state.xAxisMode === 'N' ? st.r2N : st.r2L) : 1;
+          if (isInt && k > 0) {
+            const minX = Math.max(state.xAxisMode === 'N' ? 0.35 : FIXED_L0 * 0.35, k / (maxY * 1.35));
+            const segs = [];
+            for (let i = 0; i <= 80; i++) {
+              const x = minX + ((maxX - minX) * i) / 80;
+              segs.push(`${i === 0 ? 'M' : 'L'} ${px(x).toFixed(2)} ${py(k / x).toFixed(2)}`);
+            }
+            curvesHtml += `<path d="${segs.join(' ')}" fill="none" stroke="${s.color}" stroke-width="2.2"/>`;
+          }
+          s.points.forEach(p => {
+            const x = px(state.xAxisMode === 'N' ? p.n : p.lTot), y = py(p.currentMa);
+            ptsHtml += `<g class="pt-marker" data-id="${p.id}" data-col="${s.color}" data-px="${x}" data-py="${y}" data-int="${isInt ? 1 : 0}" style="cursor:crosshair">
+              <circle cx="${x}" cy="${y}" r="11" fill="transparent"/>
+              <circle cx="${x}" cy="${y}" r="4.6" fill="${s.color}" stroke="#0B101B" stroke-width="1.6"/>
+              ${state.showPointLabels ? `<text x="${x + 7}" y="${y - 6}" fill="#CBD5E1" font-size="8.5" font-family="monospace">N=${p.n} (${p.lTot}cm)</text>` : ''}
+            </g>`;
+          });
+          legendHtml += `<div style="display:flex; align-items:center; gap:6px;"><span class="dot" style="background:${s.color}"></span><span>V = ${s.voltage.toFixed(1)} V (${s.points.length} pt)${isInt && k > 0 ? ` · I = ${state.xAxisMode === 'N' ? k.toFixed(1) : k.toFixed(0)}/${state.xAxisMode === 'N' ? 'N' : 'L'} (R²=${r2.toFixed(4)})` : ''}</span></div>`;
+        });
+
+        let predHtml = '';
+        if (predMarker) {
+          const cx = px(state.xAxisMode === 'N' ? predMarker.nEq : predMarker.lTot);
+          const cy = py(predMarker.currentMa);
+          predHtml = `<line x1="${cx}" y1="${pad.t + ph}" x2="${cx}" y2="${cy}" stroke="#F8FAFC" stroke-dasharray="4 3" opacity="0.65"/>
+            <line x1="${pad.l}" y1="${cy}" x2="${cx}" y2="${cy}" stroke="#F8FAFC" stroke-dasharray="4 3" opacity="0.65"/>
+            <polygon points="${cx},${cy-7} ${cx+7},${cy} ${cx},${cy+7} ${cx-7},${cy}" fill="#0B101B" stroke="#F8FAFC" stroke-width="2"/>`;
+        }
+
+        const chartSvg = document.getElementById('mainChartSvg');
+        chartSvg.innerHTML = `
+          <defs><clipPath id="mcClip"><rect x="${pad.l}" y="${pad.t}" width="${pw}" height="${ph}"/></clipPath></defs>
+          ${gridHtml}
+          <line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${pad.t + ph}" stroke="#475569" stroke-width="1.2"/>
+          <line x1="${pad.l}" y1="${pad.t + ph}" x2="${pad.l + pw}" y2="${pad.t + ph}" stroke="#475569" stroke-width="1.2"/>
+          <text x="${pad.l + pw / 2}" y="${H - 8}" text-anchor="middle" fill="#CBD5E1" font-size="11" font-weight="600">${state.xAxisMode === 'N' ? 'Numero di cavi in serie (N)' : 'Lunghezza totale conduttore L_tot (cm)'}</text>
+          <text x="16" y="${pad.t + ph / 2}" text-anchor="middle" fill="#CBD5E1" font-size="11" font-weight="600" transform="rotate(-90, 16, ${pad.t + ph / 2})">Corrente elettrica I (mA)</text>
+          <g clip-path="url(#mcClip)">${curvesHtml}${predHtml}${ptsHtml}</g>
+          ${state.points.length === 0 ? `<text x="${pad.l + pw / 2}" y="${pad.t + ph / 2}" text-anchor="middle" fill="#64748B" font-size="12.5">Registra almeno una misura dal banco per visualizzare i punti.</text>` : ''}
+        `;
+        document.getElementById('chartLegend').innerHTML = legendHtml;
+
+        const tooltip = document.getElementById('chartTooltip');
+        chartSvg.onmouseleave = () => { tooltip.style.display = 'none'; };
+        chartSvg.querySelectorAll('.pt-marker').forEach(el => {
+          el.addEventListener('mouseenter', () => {
+            const p = state.points.find(pt => pt.id === el.getAttribute('data-id'));
+            if (!p) return;
+            const col = el.getAttribute('data-col');
+            const isInt = el.getAttribute('data-int') === '1';
+            const xPct = Math.min(72, Math.max(8, (Number(el.getAttribute('data-px')) / W) * 100));
+            const yPct = Math.max(6, Math.min(68, (Number(el.getAttribute('data-py')) / H) * 100 - 12));
+            tooltip.style.left = xPct + '%';
+            tooltip.style.top = yPct + '%';
+            tooltip.style.display = 'block';
+            tooltip.innerHTML = `<div style="margin-bottom:4px;"><span class="dot" style="background:${col}; margin-right:6px;"></span><strong>Serie V = ${p.voltage.toFixed(1)} V</strong></div>
+              <div>N = ${p.n} cavi · L_tot = ${p.lTot} cm</div>
+              <div>I = ${fmtCurrent(p.currentMa).full}${isInt ? ` · K_L = ${p.kl.toFixed(0)}` : ''}</div>`;
+          });
+        });
+
+        const linCont = document.getElementById('linContainer');
+        if (state.interpolatedVoltages.length > 0 && state.showLinearization && state.points.length > 0) {
+          linCont.style.display = 'block';
+          document.getElementById('linTitle').textContent = `Linearizzazione: I in funzione di ${state.xAxisMode === 'N' ? '1 / N' : '1 / L_tot'}`;
+          if (activeInterp && activeStats) {
+            document.getElementById('linSlopeInfo').textContent = state.xAxisMode === 'N'
+              ? `Pendenza K = ${activeStats.meanKn.toFixed(1)} mA·cavi · R² = ${activeStats.r2N.toFixed(4)}`
+              : `Pendenza K = ${activeStats.meanKl.toFixed(0)} mA·cm · R² = ${activeStats.r2L.toFixed(4)}`;
+          } else {
+            document.getElementById('linSlopeInfo').textContent = '';
+          }
+          const LH = 250, lPad = { t: 20, r: 24, b: 44, l: 62 }, lpw = W - lPad.l - lPad.r, lph = LH - lPad.t - lPad.b;
+          const maxInvX = state.points.reduce((m, p) => Math.max(m, 1 / (state.xAxisMode === 'N' ? p.n : p.lTot)), 0) * 1.15;
+          const lys = niceStep(dataMaxY * 1.15, 4);
+          const maxLY = Math.max(lys, Math.ceil((dataMaxY * 1.15) / lys) * lys);
+          let lGrid = '', lContent = '';
+          for (let y = 0; y <= maxLY + lys * 0.01; y += lys) {
+            const yy = lPad.t + lph - (y / maxLY) * lph;
+            lGrid += `<line x1="${lPad.l}" y1="${yy}" x2="${lPad.l + lpw}" y2="${yy}" stroke="#1E293B" stroke-dasharray="${y === 0 ? '' : '3 3'}"/>
+              <text x="${lPad.l - 8}" y="${yy + 3.5}" text-anchor="end" fill="#94A3B8" font-size="9.5" font-family="monospace">${y.toFixed(0)}</text>`;
+          }
+          const lxs = niceStep(maxInvX, 5);
+          for (let x = 0; x <= maxInvX + lxs * 0.01; x += lxs) {
+            const xx = lPad.l + (x / maxInvX) * lpw;
+            if (xx <= lPad.l + lpw + 1) {
+              lGrid += `<line x1="${xx}" y1="${lPad.t}" x2="${xx}" y2="${lPad.t + lph}" stroke="#1E293B" stroke-dasharray="${x === 0 ? '' : '3 3'}"/>
+                <text x="${xx}" y="${lPad.t + lph + 15}" text-anchor="middle" fill="#94A3B8" font-size="9.5" font-family="monospace">${state.xAxisMode === 'N' ? x.toFixed(2) : x.toFixed(4)}</text>`;
+            }
+          }
+          seriesList.forEach(s => {
+            const isInt = state.interpolatedVoltages.includes(s.voltage);
+            const st = computeStats(s.points);
+            const k = st ? (state.xAxisMode === 'N' ? st.meanKn : st.meanKl) : 0;
+            if (isInt && k > 0) {
+              const mxInv = Math.min(maxInvX, Math.max(...s.points.map(p => 1 / (state.xAxisMode === 'N' ? p.n : p.lTot))) * 1.06);
+              const endY = Math.min(maxLY, k * mxInv);
+              const endX = endY < k * mxInv ? endY / k : mxInv;
+              lContent += `<line x1="${lPad.l}" y1="${lPad.t + lph}" x2="${lPad.l + (endX / maxInvX) * lpw}" y2="${lPad.t + lph - (endY / maxLY) * lph}" stroke="${s.color}" stroke-width="2"/>`;
+            }
+            s.points.forEach(p => {
+              const inv = 1 / (state.xAxisMode === 'N' ? p.n : p.lTot);
+              lContent += `<circle cx="${lPad.l + (inv / maxInvX) * lpw}" cy="${lPad.t + lph - (p.currentMa / maxLY) * lph}" r="4.2" fill="${s.color}" stroke="#0B101B" stroke-width="1.4"/>`;
+            });
+          });
+          document.getElementById('linChartSvg').innerHTML = `${lGrid}
+            <line x1="${lPad.l}" y1="${lPad.t}" x2="${lPad.l}" y2="${lPad.t + lph}" stroke="#475569"/>
+            <line x1="${lPad.l}" y1="${lPad.t + lph}" x2="${lPad.l + lpw}" y2="${lPad.t + lph}" stroke="#475569"/>
+            <text x="${lPad.l + lpw / 2}" y="${LH - 7}" text-anchor="middle" fill="#CBD5E1" font-size="10.5" font-weight="600">${state.xAxisMode === 'N' ? 'Inverso numero cavi 1/N (cavi⁻¹)' : 'Inverso lunghezza totale 1/L_tot (cm⁻¹)'}</text>
+            <text x="16" y="${lPad.t + lph / 2}" text-anchor="middle" fill="#CBD5E1" font-size="10.5" font-weight="600" transform="rotate(-90, 16, ${lPad.t + lph / 2})">Corrente I (mA)</text>
+            ${lContent}`;
+        } else {
+          linCont.style.display = 'none';
+        }
+      }
+
+      function renderAll() {
+        renderApparatus();
+        renderControls();
+        renderTableAndStats();
+        renderChartsAndPrediction();
+      }
+
+      function resetAll() {
+        state.points = [];
+        state.interpolatedVoltages = [];
+        state.showLinearization = false;
+        state.n = 1;
+        state.voltage = 5.0;
+        state.selectedTableVoltage = 5.0;
+        state.measuredCurrentMa = sampleCurrentMa(5.0, 1, state.s0);
+        document.getElementById('feedbackMsg').textContent = 'Esperimento azzerato. Ora puoi modificare la sezione S₀.';
+        renderAll();
+      }
+
+      document.getElementById('btnToggleFlow').addEventListener('click', () => {
+        state.showFlow = !state.showFlow;
+        const b = document.getElementById('btnToggleFlow');
+        b.textContent = state.showFlow ? 'Flusso corrente attivo' : 'Flusso corrente nascosto';
+        b.classList.toggle('btn-active', state.showFlow);
+        renderApparatus();
+      });
+      document.getElementById('wireSlider').addEventListener('input', e => {
+        state.n = Number(e.target.value);
+        state.measuredCurrentMa = sampleCurrentMa(state.voltage, state.n, state.s0);
+        renderAll();
+      });
+      document.getElementById('btnNMinus').addEventListener('click', () => {
+        if (state.n > 1) { state.n--; state.measuredCurrentMa = sampleCurrentMa(state.voltage, state.n, state.s0); renderAll(); }
+      });
+      document.getElementById('btnNPlus').addEventListener('click', () => {
+        if (state.n < 10) { state.n++; state.measuredCurrentMa = sampleCurrentMa(state.voltage, state.n, state.s0); renderAll(); }
+      });
+      document.getElementById('btnVMinus').addEventListener('click', () => {
+        state.voltage = Math.max(1.0, Number((state.voltage - 0.5).toFixed(1)));
+        state.measuredCurrentMa = sampleCurrentMa(state.voltage, state.n, state.s0);
+        renderAll();
+      });
+      document.getElementById('btnVPlus').addEventListener('click', () => {
+        state.voltage = Math.min(15.0, Number((state.voltage + 0.5).toFixed(1)));
+        state.measuredCurrentMa = sampleCurrentMa(state.voltage, state.n, state.s0);
+        renderAll();
+      });
+      document.getElementById('voltageSlider').addEventListener('input', e => {
+        state.voltage = Number(e.target.value);
+        state.measuredCurrentMa = sampleCurrentMa(state.voltage, state.n, state.s0);
+        renderAll();
+      });
+      document.getElementById('btnResample').addEventListener('click', () => {
+        state.measuredCurrentMa = sampleCurrentMa(state.voltage, state.n, state.s0);
+        renderAll();
+      });
+      document.getElementById('btnRecord').addEventListener('click', () => {
+        const lTot = state.n * FIXED_L0;
+        const pt = {
+          id: `${state.voltage.toFixed(1)}-${state.n}`,
+          voltage: state.voltage,
+          n: state.n,
+          s0: state.s0,
+          l0: FIXED_L0,
+          lTot,
+          currentMa: state.measuredCurrentMa,
+          kn: state.measuredCurrentMa * state.n,
+          kl: state.measuredCurrentMa * lTot,
+        };
+        const idx = state.points.findIndex(p => p.id === pt.id);
+        if (idx >= 0) state.points[idx] = pt; else state.points.push(pt);
+        state.selectedTableVoltage = state.voltage;
+        document.getElementById('feedbackMsg').textContent = `Misura registrata: V = ${state.voltage.toFixed(1)} V · N = ${state.n} (${lTot} cm) → ${fmtCurrent(state.measuredCurrentMa).full}`;
+        renderAll();
+      });
+      document.getElementById('btnResetSide').addEventListener('click', resetAll);
+      document.getElementById('btnResetTop').addEventListener('click', resetAll);
+      document.getElementById('xAxisSelect').addEventListener('change', e => {
+        state.xAxisMode = e.target.value;
+        renderChartsAndPrediction();
+      });
+      document.getElementById('btnInterpolate').addEventListener('click', () => {
+        if (!state.points.length) return;
+        state.interpolatedVoltages = Array.from(new Set(state.points.map(p => p.voltage)));
+        document.getElementById('feedbackMsg').textContent = `Interpolazione iperbolica completata per ${state.interpolatedVoltages.length} serie.`;
+        renderAll();
+      });
+      document.getElementById('btnLinearize').addEventListener('click', () => {
+        state.showLinearization = !state.showLinearization;
+        document.getElementById('btnLinearize').textContent = state.showLinearization
+          ? 'Nascondi Linearizzazione (I vs 1/x)'
+          : 'Attiva Linearizzazione (I vs 1/x)';
+        renderChartsAndPrediction();
+      });
+      document.getElementById('chkLabels').addEventListener('change', e => {
+        state.showPointLabels = e.target.checked;
+        renderChartsAndPrediction();
+      });
+      document.getElementById('predInput').addEventListener('input', e => {
+        state.predLength = Number(e.target.value);
+        renderChartsAndPrediction();
+      });
+      document.getElementById('btnExportCsv').addEventListener('click', () => {
+        if (!state.points.length) return;
+        const rows = [['Serie_V', 'S0_mm2', 'N_Cavi', 'L0_cm', 'L_tot_cm', 'Corrente_mA', 'K_N', 'K_L'].join(';')];
+        state.points.slice().sort((a, b) => a.voltage - b.voltage || a.n - b.n).forEach(p => {
+          rows.push([p.voltage.toFixed(1), p.s0.toFixed(2), p.n, p.l0, p.lTot, p.currentMa.toFixed(2), p.kn.toFixed(2), p.kl.toFixed(1)].join(';'));
+        });
+        const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `esperimento_kanthal_S0_${state.s0.toFixed(2)}mm2.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+      });
+
+      setInterval(() => {
+        state.temp = Number(Math.max(20.8, Math.min(22.4, state.temp + (Math.random() - 0.5) * 0.2)).toFixed(1));
+        state.press = Number(Math.max(1012.2, Math.min(1014.8, state.press + (Math.random() - 0.5) * 0.2)).toFixed(1));
+        document.getElementById('envTemp').textContent = `${state.temp.toFixed(1)} °C`;
+        document.getElementById('envPress').textContent = `${state.press.toFixed(1)} hPa`;
+      }, 4500);
+
+      state.measuredCurrentMa = sampleCurrentMa(state.voltage, state.n, state.s0);
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
